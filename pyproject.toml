@@ -1,0 +1,42 @@
+[project]
+name = "book-dir-org"
+version = "0.1.0"
+description = "Finder Quick Action that gathers an ebook, audiobook, covers and readaloud into a single, consistently named book folder."
+readme = "README.md"
+authors = [
+    { name = "Maxwell Ludden", email = "maxludden@me.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "loguru>=0.8.0",
+    "rich>=15.0.0",
+    "typer>=0.29.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[project.scripts]
+book-dir-org = "book_dir_org.cli:app"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "D1"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # curly quotes in UI text are intentional
+
+[tool.mypy]
+strict = true
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
