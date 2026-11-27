@@ -20,3 +20,4 @@ wheels/
 
 # Stray copy of the built status panel (the real build goes to .build/)
 panel/book-status-panel
+panel.md
