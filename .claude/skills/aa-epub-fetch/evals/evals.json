@@ -1,0 +1,58 @@
+{
+  "skill_name": "aa-epub-fetch",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "can you find me the epub of Project Hail Mary by Andy Weir on annas archive? just give me the md5 of the best copy, don't download it",
+      "expected_output": "One English EPUB record for Project Hail Mary (Andy Weir) with a cover and publisher/ISBN metadata; MD5 reported with reasons; nothing downloaded.",
+      "files": [],
+      "assertions": [
+        "Picked a single valid MD5",
+        "Picked record is an EPUB",
+        "Picked record is English-only",
+        "Picked record has a cover",
+        "Picked record has publisher/description/ISBN metadata",
+        "Pick has an ISBN (retail edition with fuller metadata)",
+        "Title and author match the requested book",
+        "Did not download anything"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I'm missing the ebook for Dungeon Crawler Carl book 3 (The Gate of the Feral Gods) in my book-dir-org folder. Find the right epub on AA \u2014 english, needs a cover and proper metadata. No download yet, just tell me which one.",
+      "expected_output": "Picks the book-3 record (not 1/2/4 or a box set), English-only, with cover and metadata; reports MD5 and why.",
+      "files": [],
+      "assertions": [
+        "Picked a single valid MD5",
+        "Picked record is an EPUB",
+        "Picked record is English-only",
+        "Picked record has a cover",
+        "Picked record has publisher/description/ISBN metadata",
+        "Pick has an ISBN (retail edition with fuller metadata)",
+        "Title and author match the requested book",
+        "Correct series entry, not an omnibus",
+        "Did not download anything",
+        "Flags that 'The Gate of the Feral Gods' is book 4, not book 3"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "grab The Primal Hunter 1 epub from anna's archive into ~/Books/incoming",
+      "expected_output": "Finds the right book-1 record (not 13/14 or the 1-8 omnibus), attempts aa-meta download with -o ~/Books/incoming; since no API key is configured it stops cleanly, tells the user to set AA_OP_REF/AA_SECRET_KEY, and gives the MD5 and the exact command.",
+      "files": [],
+      "assertions": [
+        "Picked a single valid MD5",
+        "Picked record is an EPUB",
+        "Picked record is English-only",
+        "Picked record has a cover",
+        "Picked record has publisher/description/ISBN metadata",
+        "Pick has an ISBN (retail edition with fuller metadata)",
+        "Title and author match the requested book",
+        "Correct series entry (book 1), not an omnibus",
+        "Attempted download of the pick with an explicit destination",
+        "On auth failure, tells user how to set AA_OP_REF/AA_SECRET_KEY and gives MD5 + command (or: downloaded EPUB was verified)",
+        "Did not go hunting for API keys"
+      ]
+    }
+  ]
+}
