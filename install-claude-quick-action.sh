@@ -5,43 +5,54 @@
 # 2. Copies quick-action/Organize Book with Claude.workflow into
 #    ~/Library/Services, pointing it at this checkout's launcher script.
 # 3. Enables it in Finder's Quick Actions menu and refreshes the Services menu.
+#
+# Both copies are staged next to their destination first and only swapped in
+# once complete, so a failed or interrupted install leaves the old one working.
 set -euo pipefail
 
 project_dir=${0:A:h}
 workflow_name="Organize Book with Claude.workflow"
 menu_name="Organize Book with Claude"
-target=~/Library/Services/$workflow_name
 
-mkdir -p ~/.claude/skills
-rm -rf -- ~/.claude/skills/organize-book-files
-cp -R "$project_dir/skills/organize-book-files" ~/.claude/skills/
+# Replace directory $2 with a copy of directory $1, staging the copy first.
+install_dir() {
+    local source=$1 target=$2
+    local staged=$target.installing.$$ previous=$target.previous.$$
+    rm -rf -- "$staged"
+    cp -R "$source" "$staged"
+    [[ -e $target ]] && mv -- "$target" "$previous"
+    if ! mv -- "$staged" "$target"; then
+        [[ -e $previous ]] && mv -- "$previous" "$target"
+        return 1
+    fi
+    rm -rf -- "$previous"
+}
+
+mkdir -p ~/.claude/skills ~/Library/Services
+install_dir "$project_dir/skills/organize-book-files" ~/.claude/skills/organize-book-files
 print "Installed skill to ~/.claude/skills/organize-book-files"
 
+# Point the workflow at this checkout before swapping it in. The launcher path
+# is shell-quoted because Automator runs COMMAND_STRING through zsh.
 chmod +x "$project_dir/quick-action/claude-organize.sh"
-rm -rf -- "$target"
-cp -R "$project_dir/quick-action/$workflow_name" "$target"
-command_string="\"$project_dir/quick-action/claude-organize.sh\" \"\$@\""
+staged_workflow=$(mktemp -d -t organize-book-workflow)/$workflow_name
+cp -R "$project_dir/quick-action/$workflow_name" "$staged_workflow"
+command_string="${(q)project_dir}/quick-action/claude-organize.sh \"\$@\""
 plutil -replace actions.0.action.ActionParameters.COMMAND_STRING -string "$command_string" \
-    "$target/Contents/document.wflow"
+    "$staged_workflow/Contents/document.wflow"
+target=~/Library/Services/$workflow_name
+install_dir "$staged_workflow" "$target"
+rm -rf -- "${staged_workflow:h}"
 
 # Switch the copied workflow on for Finder's Quick Actions menu, as Automator
-# would when saving it (see install-quick-action.sh for why plistlib is used).
+# would when saving it. Only this one entry is changed, with plutil, so other
+# Quick Actions' settings in the same preferences are left alone.
 pbs_tmp=$(mktemp -t pbs)
 defaults export pbs "$pbs_tmp"
-/usr/bin/python3 - "$pbs_tmp" "$menu_name" <<'PY'
-import plistlib
-import sys
-
-path, name = sys.argv[1], sys.argv[2]
-with open(path, "rb") as handle:
-    prefs = plistlib.load(handle)
-modes = {"ContextMenu": True, "FinderPreview": True, "ServicesMenu": True, "TouchBar": True}
-prefs.setdefault("NSServicesStatus", {})[f"(null) - {name} - runWorkflowAsService"] = {
-    "presentation_modes": modes
-}
-with open(path, "wb") as handle:
-    plistlib.dump(prefs, handle)
-PY
+plutil -insert NSServicesStatus -dictionary "$pbs_tmp" 2>/dev/null || true
+plutil -replace "NSServicesStatus.(null) - $menu_name - runWorkflowAsService" -json \
+    '{"presentation_modes":{"ContextMenu":true,"FinderPreview":true,"ServicesMenu":true,"TouchBar":true}}' \
+    "$pbs_tmp"
 defaults import pbs "$pbs_tmp"
 rm -f -- "$pbs_tmp"
 
