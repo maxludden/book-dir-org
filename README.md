@@ -53,6 +53,20 @@ needs Xcode or the command-line tools), copies `quick-action/Organize Book.workf
 `~/Library/Services` pointed at this checkout, and refreshes the Services menu.
 Re-run it if you move the project.
 
+### Organize Book with Claude
+
+A second Quick Action hands the selection to Claude Code instead of the CLI:
+
+```bash
+./install-claude-quick-action.sh
+```
+
+This installs the `organize-book-files` skill into `~/.claude/skills` and the
+**Organize Book with Claude** Quick Action. Select files or a folder in Finder →
+right-click → **Quick Actions → Organize Book with Claude**. A Terminal window
+opens running `claude "/organize-book-files <selected paths>"` in the folder
+that contains the selection; Claude shows a dry-run plan before moving anything.
+
 ## Command line
 
 ```bash
